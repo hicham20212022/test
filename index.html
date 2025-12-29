@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/L.Control.Locate.min.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/filter.css">
+<link rel="stylesheet" href="css/nouislider.min.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/L.Control.Locate.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="js/tailDT.js"></script>
+<script src="js/nouislider.min.js"></script>
+<script src="js/wNumb.js"></script>
+        <script src="data/Cartepopulationparprovince_0.js"></script>
+        <script src="data/Centrodes_1.js"></script>
+        <script>
+        var highlightLayer;
+        function highlightFeature(e) {
+            highlightLayer = e.target;
+
+            if (e.target.feature.geometry.type === 'LineString' || e.target.feature.geometry.type === 'MultiLineString') {
+              highlightLayer.setStyle({
+                color: '#ffff00',
+              });
+            } else {
+              highlightLayer.setStyle({
+                fillColor: '#ffff00',
+                fillOpacity: 1
+              });
+            }
+            highlightLayer.openPopup();
+        }
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[33.51068408258843,-3.995000610133973],[37.43596555429552,-0.7053360387070525]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // add class to format popup if it contains media
+		function addClassToPopupIfMedia(content, popup) {
+			var tempDiv = document.createElement('div');
+			tempDiv.innerHTML = content;
+			if (tempDiv.querySelector('td img')) {
+				popup._contentNode.classList.add('media');
+					// Delay to force the redraw
+					setTimeout(function() {
+						popup.update();
+					}, 10);
+			} else {
+				popup._contentNode.classList.remove('media');
+			}
+		}
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        L.control.locate({locateOptions: {maxZoom: 19}}).addTo(map);
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        function pop_Cartepopulationparprovince_0(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                    if (typeof layer.closePopup == 'function') {
+                        layer.closePopup();
+                    } else {
+                        layer.eachLayer(function(feature){
+                            feature.closePopup()
+                        });
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Code_Provi'] !== null ? autolinker.link(feature.properties['Code_Provi'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Nom_Provin</th>\
+                        <td>' + (feature.properties['Nom_Provin'] !== null ? autolinker.link(feature.properties['Nom_Provin'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nom_Prov_1'] !== null ? autolinker.link(feature.properties['Nom_Prov_1'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nb_Ménages'] !== null ? autolinker.link(feature.properties['Nb_Ménages'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Population'] !== null ? autolinker.link(feature.properties['Population'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Etrangers'] !== null ? autolinker.link(feature.properties['Etrangers'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Marocains'] !== null ? autolinker.link(feature.properties['Marocains'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Code_Regio'] !== null ? autolinker.link(feature.properties['Code_Regio'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['SHAPE_Leng'] !== null ? autolinker.link(feature.properties['SHAPE_Leng'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['SHAPE_Area'] !== null ? autolinker.link(feature.properties['SHAPE_Area'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['PAM'] !== null ? autolinker.link(feature.properties['PAM'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['O'] !== null ? autolinker.link(feature.properties['O'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Draa'] !== null ? autolinker.link(feature.properties['Draa'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['oleicol'] !== null ? autolinker.link(feature.properties['oleicol'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['palmier'] !== null ? autolinker.link(feature.properties['palmier'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Cartepopulationparprovince_0_0(feature) {
+            if (feature.properties['Population'] >= 13082.000000 && feature.properties['Population'] <= 197596.000000 ) {
+                return {
+                pane: 'pane_Cartepopulationparprovince_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,255,255,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Population'] >= 197596.000000 && feature.properties['Population'] <= 418451.000000 ) {
+                return {
+                pane: 'pane_Cartepopulationparprovince_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,191,191,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Population'] >= 418451.000000 && feature.properties['Population'] <= 691983.000000 ) {
+                return {
+                pane: 'pane_Cartepopulationparprovince_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,128,128,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Population'] >= 691983.000000 && feature.properties['Population'] <= 1330468.000000 ) {
+                return {
+                pane: 'pane_Cartepopulationparprovince_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,64,64,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Population'] >= 1330468.000000 && feature.properties['Population'] <= 3359818.000000 ) {
+                return {
+                pane: 'pane_Cartepopulationparprovince_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,0,0,1.0)',
+                interactive: true,
+            }
+            }
+        }
+        map.createPane('pane_Cartepopulationparprovince_0');
+        map.getPane('pane_Cartepopulationparprovince_0').style.zIndex = 400;
+        map.getPane('pane_Cartepopulationparprovince_0').style['mix-blend-mode'] = 'normal';
+        var layer_Cartepopulationparprovince_0 = new L.geoJson(json_Cartepopulationparprovince_0, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Cartepopulationparprovince_0',
+            layerName: 'layer_Cartepopulationparprovince_0',
+            pane: 'pane_Cartepopulationparprovince_0',
+            onEachFeature: pop_Cartepopulationparprovince_0,
+            style: style_Cartepopulationparprovince_0_0,
+        });
+        bounds_group.addLayer(layer_Cartepopulationparprovince_0);
+        map.addLayer(layer_Cartepopulationparprovince_0);
+        function pop_Centrodes_1(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                    if (typeof layer.closePopup == 'function') {
+                        layer.closePopup();
+                    } else {
+                        layer.eachLayer(function(feature){
+                            feature.closePopup()
+                        });
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Code_Provi'] !== null ? autolinker.link(feature.properties['Code_Provi'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nom_Provin'] !== null ? autolinker.link(feature.properties['Nom_Provin'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nom_Prov_1'] !== null ? autolinker.link(feature.properties['Nom_Prov_1'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nb_Ménages'] !== null ? autolinker.link(feature.properties['Nb_Ménages'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Population'] !== null ? autolinker.link(feature.properties['Population'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Etrangers'] !== null ? autolinker.link(feature.properties['Etrangers'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Marocains'] !== null ? autolinker.link(feature.properties['Marocains'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Code_Regio'] !== null ? autolinker.link(feature.properties['Code_Regio'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['SHAPE_Leng'] !== null ? autolinker.link(feature.properties['SHAPE_Leng'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['SHAPE_Area'] !== null ? autolinker.link(feature.properties['SHAPE_Area'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['PAM'] !== null ? autolinker.link(feature.properties['PAM'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['O'] !== null ? autolinker.link(feature.properties['O'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Draa'] !== null ? autolinker.link(feature.properties['Draa'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['oleicol'] !== null ? autolinker.link(feature.properties['oleicol'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['palmier'] !== null ? autolinker.link(feature.properties['palmier'].toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Centrodes_1_0() {
+            return {
+                pane: 'pane_Centrodes_1',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,158,23,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Centrodes_1');
+        map.getPane('pane_Centrodes_1').style.zIndex = 401;
+        map.getPane('pane_Centrodes_1').style['mix-blend-mode'] = 'normal';
+        var layer_Centrodes_1 = new L.geoJson(json_Centrodes_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Centrodes_1',
+            layerName: 'layer_Centrodes_1',
+            pane: 'pane_Centrodes_1',
+            onEachFeature: pop_Centrodes_1,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_Centrodes_1_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_Centrodes_1);
+        map.addLayer(layer_Centrodes_1);
+        setBounds();
+        var mapDiv = document.getElementById('map');
+        var row = document.createElement('div');
+        row.className="row";
+        row.id="all";
+        row.style.height = "100%";
+        var col1 = document.createElement('div');
+        col1.className="col9";
+        col1.id = "mapWindow";
+        col1.style.height = "99%";
+        col1.style.width = "80%";
+        col1.style.display = "inline-block";
+        var col2 = document.createElement('div');
+        col2.className="col3";
+        col2.id = "menu";
+        col2.style.display = "inline-block";
+        mapDiv.parentNode.insertBefore(row, mapDiv);
+        document.getElementById("all").appendChild(col1);
+        document.getElementById("all").appendChild(col2);
+        col1.appendChild(mapDiv)
+        var Filters = {"Nom_Provin": "str"};
+        function filterFunc() {
+          map.eachLayer(function(lyr){
+          if ("options" in lyr && "dataVar" in lyr["options"]){
+            features = this[lyr["options"]["dataVar"]].features.slice(0);
+            try{
+              for (key in Filters){
+                keyS = key.replace(/[^a-zA-Z0-9_]/g, "")
+                if (Filters[key] == "str" || Filters[key] == "bool"){
+                  var selection = [];
+                  var options = document.getElementById("sel_" + keyS).options
+                  for (var i=0; i < options.length; i++) {
+                    if (options[i].selected) selection.push(options[i].value);
+                  }
+                    try{
+                      if (key in features[0].properties){
+                        for (i = features.length - 1;
+                          i >= 0; --i){
+                          if (selection.indexOf(
+                          features[i].properties[key])<0
+                          && selection.length>0) {
+                          features.splice(i,1);
+                          }
+                        }
+                      }
+                    } catch(err){
+                  }
+                }
+                if (Filters[key] == "int"){
+                  sliderVals =  document.getElementById(
+                    "div_" + keyS).noUiSlider.get();
+                  try{
+                    if (key in features[0].properties){
+                    for (i = features.length - 1; i >= 0; --i){
+                      if (parseInt(features[i].properties[key])
+                          < sliderVals[0]
+                          || parseInt(features[i].properties[key])
+                          > sliderVals[1]){
+                            features.splice(i,1);
+                          }
+                        }
+                      }
+                    } catch(err){
+                    }
+                  }
+                if (Filters[key] == "real"){
+                  sliderVals =  document.getElementById(
+                    "div_" + keyS).noUiSlider.get();
+                  try{
+                    if (key in features[0].properties){
+                    for (i = features.length - 1; i >= 0; --i){
+                      if (features[i].properties[key]
+                          < sliderVals[0]
+                          || features[i].properties[key]
+                          > sliderVals[1]){
+                            features.splice(i,1);
+                          }
+                        }
+                      }
+                    } catch(err){
+                    }
+                  }
+                if (Filters[key] == "date"
+                  || Filters[key] == "datetime"
+                  || Filters[key] == "time"){
+                  try{
+                    if (key in features[0].properties){
+                      HTMLkey = key.replace(/[&\/\\#,+()$~%.'":*?<>{} ]/g, '');
+                      startdate = document.getElementById("dat_" +
+                        HTMLkey + "_date1").value.replace(" ", "T");
+                      enddate = document.getElementById("dat_" +
+                        HTMLkey + "_date2").value.replace(" ", "T");
+                      for (i = features.length - 1; i >= 0; --i){
+                        if (features[i].properties[key] < startdate
+                          || features[i].properties[key] > enddate){
+                          features.splice(i,1);
+                        }
+                      }
+                    }
+                  } catch(err){
+                  }
+                }
+              }
+            } catch(err){
+            }
+          this[lyr["options"]["layerName"]].clearLayers();
+          this[lyr["options"]["layerName"]].addData(features);
+          }
+          })
+        }
+            document.getElementById("menu").appendChild(
+                document.createElement("div"));
+            var div_Nom_Provin = document.createElement('div');
+            div_Nom_Provin.id = "div_Nom_Provin";
+            div_Nom_Provin.className= "filterselect";
+            document.getElementById("menu").appendChild(div_Nom_Provin);
+            sel_Nom_Provin = document.createElement('select');
+            sel_Nom_Provin.multiple = true;
+            sel_Nom_Provin.size = 10;
+            sel_Nom_Provin.id = "sel_Nom_Provin";
+            var Nom_Provin_options_str = "<option value='' unselected></option>";
+            sel_Nom_Provin.onchange = function(){filterFunc()};
+            Nom_Provin_options_str  += '<option value="Agadir-Ida -Ou-Tanane">Agadir-Ida -Ou-Tanane</option>';
+            Nom_Provin_options_str  += '<option value="Al  Haouz">Al  Haouz</option>';
+            Nom_Provin_options_str  += '<option value="Al Hoceima">Al Hoceima</option>';
+            Nom_Provin_options_str  += '<option value="Aousserd">Aousserd</option>';
+            Nom_Provin_options_str  += '<option value="Assa-Zag">Assa-Zag</option>';
+            Nom_Provin_options_str  += '<option value="Azilal">Azilal</option>';
+            Nom_Provin_options_str  += '<option value="Benslimane">Benslimane</option>';
+            Nom_Provin_options_str  += '<option value="Berkane">Berkane</option>';
+            Nom_Provin_options_str  += '<option value="Berrechid">Berrechid</option>';
+            Nom_Provin_options_str  += '<option value="Boujdour">Boujdour</option>';
+            Nom_Provin_options_str  += '<option value="Boulemane">Boulemane</option>';
+            Nom_Provin_options_str  += '<option value="Béni Mellal">Béni Mellal</option>';
+            Nom_Provin_options_str  += '<option value="Casablanca">Casablanca</option>';
+            Nom_Provin_options_str  += '<option value="Chefchaouen">Chefchaouen</option>';
+            Nom_Provin_options_str  += '<option value="Chichaoua">Chichaoua</option>';
+            Nom_Provin_options_str  += '<option value="Chtouka- Ait Baha">Chtouka- Ait Baha</option>';
+            Nom_Provin_options_str  += '<option value="Driouch">Driouch</option>';
+            Nom_Provin_options_str  += '<option value="El  Hajeb">El  Hajeb</option>';
+            Nom_Provin_options_str  += '<option value="El Jadida">El Jadida</option>';
+            Nom_Provin_options_str  += '<option value="El Kelâa des  Sraghna">El Kelâa des  Sraghna</option>';
+            Nom_Provin_options_str  += '<option value="Errachidia">Errachidia</option>';
+            Nom_Provin_options_str  += '<option value="Es-Semara">Es-Semara</option>';
+            Nom_Provin_options_str  += '<option value="Essaouira">Essaouira</option>';
+            Nom_Provin_options_str  += '<option value="Fahs-Anjra">Fahs-Anjra</option>';
+            Nom_Provin_options_str  += '<option value="Figuig">Figuig</option>';
+            Nom_Provin_options_str  += '<option value="Fquih Ben Salah">Fquih Ben Salah</option>';
+            Nom_Provin_options_str  += '<option value="Fès">Fès</option>';
+            Nom_Provin_options_str  += '<option value="Guelmim">Guelmim</option>';
+            Nom_Provin_options_str  += '<option value="Guercif">Guercif</option>';
+            Nom_Provin_options_str  += '<option value="Ifrane">Ifrane</option>';
+            Nom_Provin_options_str  += '<option value="Inezgane- Ait Melloul">Inezgane- Ait Melloul</option>';
+            Nom_Provin_options_str  += '<option value="Jerada">Jerada</option>';
+            Nom_Provin_options_str  += '<option value="Khouribga">Khouribga</option>';
+            Nom_Provin_options_str  += '<option value="Khémisset">Khémisset</option>';
+            Nom_Provin_options_str  += '<option value="Khénifra">Khénifra</option>';
+            Nom_Provin_options_str  += '<option value="Kénitra">Kénitra</option>';
+            Nom_Provin_options_str  += '<option value="Larache">Larache</option>';
+            Nom_Provin_options_str  += '<option value="Laâyoune">Laâyoune</option>';
+            Nom_Provin_options_str  += '<option value="M&apos;Diq-Fnideq">M&apos;Diq-Fnideq</option>';
+            Nom_Provin_options_str  += '<option value="Marrakech">Marrakech</option>';
+            Nom_Provin_options_str  += '<option value="Meknès">Meknès</option>';
+            Nom_Provin_options_str  += '<option value="Midelt">Midelt</option>';
+            Nom_Provin_options_str  += '<option value="Mohammadia">Mohammadia</option>';
+            Nom_Provin_options_str  += '<option value="Moulay Yacoub">Moulay Yacoub</option>';
+            Nom_Provin_options_str  += '<option value="Médiouna">Médiouna</option>';
+            Nom_Provin_options_str  += '<option value="Nador">Nador</option>';
+            Nom_Provin_options_str  += '<option value="Nouaceur">Nouaceur</option>';
+            Nom_Provin_options_str  += '<option value="Ouarzazate">Ouarzazate</option>';
+            Nom_Provin_options_str  += '<option value="Oued Ed-Dahab">Oued Ed-Dahab</option>';
+            Nom_Provin_options_str  += '<option value="Ouezzane">Ouezzane</option>';
+            Nom_Provin_options_str  += '<option value="Oujda-Angad">Oujda-Angad</option>';
+            Nom_Provin_options_str  += '<option value="Rabat">Rabat</option>';
+            Nom_Provin_options_str  += '<option value="Rehamna">Rehamna</option>';
+            Nom_Provin_options_str  += '<option value="Safi">Safi</option>';
+            Nom_Provin_options_str  += '<option value="Salé">Salé</option>';
+            Nom_Provin_options_str  += '<option value="Sefrou">Sefrou</option>';
+            Nom_Provin_options_str  += '<option value="Settat">Settat</option>';
+            Nom_Provin_options_str  += '<option value="Sidi Bennour">Sidi Bennour</option>';
+            Nom_Provin_options_str  += '<option value="Sidi Ifni">Sidi Ifni</option>';
+            Nom_Provin_options_str  += '<option value="Sidi Kacem">Sidi Kacem</option>';
+            Nom_Provin_options_str  += '<option value="Sidi Slimane">Sidi Slimane</option>';
+            Nom_Provin_options_str  += '<option value="Skhirate- Témara">Skhirate- Témara</option>';
+            Nom_Provin_options_str  += '<option value="Tan-Tan">Tan-Tan</option>';
+            Nom_Provin_options_str  += '<option value="Tanger-Assilah">Tanger-Assilah</option>';
+            Nom_Provin_options_str  += '<option value="Taounate">Taounate</option>';
+            Nom_Provin_options_str  += '<option value="Taourirt">Taourirt</option>';
+            Nom_Provin_options_str  += '<option value="Tarfaya">Tarfaya</option>';
+            Nom_Provin_options_str  += '<option value="Taroudannt">Taroudannt</option>';
+            Nom_Provin_options_str  += '<option value="Tata">Tata</option>';
+            Nom_Provin_options_str  += '<option value="Taza">Taza</option>';
+            Nom_Provin_options_str  += '<option value="Tinghir">Tinghir</option>';
+            Nom_Provin_options_str  += '<option value="Tiznit">Tiznit</option>';
+            Nom_Provin_options_str  += '<option value="Tétouan">Tétouan</option>';
+            Nom_Provin_options_str  += '<option value="Youssoufia">Youssoufia</option>';
+            Nom_Provin_options_str  += '<option value="Zagora">Zagora</option>';
+            sel_Nom_Provin.innerHTML = Nom_Provin_options_str;
+            div_Nom_Provin.appendChild(sel_Nom_Provin);
+            var lab_Nom_Provin = document.createElement('div');
+            lab_Nom_Provin.innerHTML = 'Nom_Provin';
+            lab_Nom_Provin.className = 'filterlabel';
+            div_Nom_Provin.appendChild(lab_Nom_Provin);
+            var reset_Nom_Provin = document.createElement('div');
+            reset_Nom_Provin.innerHTML = 'clear filter';
+            reset_Nom_Provin.className = 'filterlabel';
+            reset_Nom_Provin.onclick = function() {
+                var options = document.getElementById("sel_Nom_Provin").options;
+                for (var i=0; i < options.length; i++) {
+                    options[i].selected = false;
+                }
+                filterFunc();
+            };
+            div_Nom_Provin.appendChild(reset_Nom_Provin);
+        </script>
+    </body>
+</html>
